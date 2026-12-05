@@ -1,0 +1,4 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/orlinzer/linzer-examples-ffapp-bl
+  tag: "0.1.0"

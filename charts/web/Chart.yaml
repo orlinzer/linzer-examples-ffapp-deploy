@@ -1,0 +1,6 @@
+apiVersion: v2
+name: web
+description: Linzer Hub Next.js 15 App Router web client subchart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,77 @@
+global:
+  namespace: linzer-hub
+  environment: production
+  domain: linzerhub.local
+  imagePullPolicy: IfNotPresent
+
+gw:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ghcr.io/orlinzer/linzer-examples-ffapp-gw
+    tag: "0.1.0"
+  service:
+    port: 4000
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  ingress:
+    enabled: true
+    className: nginx
+    modsecurityEnabled: true
+    tlsSecretName: linzer-hub-tls
+
+bl:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ghcr.io/orlinzer/linzer-examples-ffapp-bl
+    tag: "0.1.0"
+  service:
+    port: 4100
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+
+worker:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: ghcr.io/orlinzer/linzer-examples-ffapp-bl
+    tag: "0.1.0"
+
+web:
+  enabled: true
+  replicaCount: 2
+  image:
+    repository: ghcr.io/orlinzer/linzer-examples-ffapp-web
+    tag: "0.1.0"
+  service:
+    port: 3000
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 70
+  ingress:
+    enabled: true
+    className: nginx
+    tlsSecretName: linzer-hub-tls
+
+infrastructure:
+  enabled: true
+  externalSecretsEnabled: false
+  backupsEnabled: true
+
+observability:
+  enabled: false
+
+ai:
+  enabled: false
+
+rtc:
+  enabled: false

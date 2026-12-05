@@ -1,0 +1,6 @@
+apiVersion: v2
+name: gw
+description: Linzer Hub Public Gateway (-gw) subchart
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

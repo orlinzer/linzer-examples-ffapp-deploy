@@ -1,0 +1,32 @@
+apiVersion: v2
+name: linzer-hub
+description: Umbrella Helm 3 chart orchestrating Linzer Examples Full Featured Application (Linzer Hub)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+dependencies:
+  - name: gw
+    version: 0.1.0
+    condition: gw.enabled
+  - name: bl
+    version: 0.1.0
+    condition: bl.enabled
+  - name: worker
+    version: 0.1.0
+    condition: worker.enabled
+  - name: web
+    version: 0.1.0
+    condition: web.enabled
+  - name: infrastructure
+    version: 0.1.0
+    condition: infrastructure.enabled
+  - name: observability
+    version: 0.1.0
+    condition: observability.enabled
+  - name: ai
+    version: 0.1.0
+    condition: ai.enabled
+  - name: rtc
+    version: 0.1.0
+    condition: rtc.enabled

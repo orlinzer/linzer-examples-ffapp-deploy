@@ -1,0 +1,2 @@
+livekitImage: livekit/livekit-server:v1.8.3
+coturnImage: coturn/coturn:4.6.3-alpine

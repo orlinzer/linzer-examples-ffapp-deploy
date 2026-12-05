@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: linzer-hub-ollama
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: linzer-hub-ollama
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: linzer-hub-ollama
+    spec:
+      containers:
+        - name: ollama
+          image: {{ .Values.image }}
+          ports:
+            - containerPort: 11434

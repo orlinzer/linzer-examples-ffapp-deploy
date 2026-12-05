@@ -1,0 +1,111 @@
+{{- if .Values.autoscaling.enabled }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: linzer-hub-gw
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: linzer-hub-gw
+  minReplicas: {{ .Values.autoscaling.minReplicas }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: linzer-hub-gw
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: linzer-hub-gw
+{{- end }}
+---
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: linzer-hub-gw
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    {{- if .Values.ingress.modsecurityEnabled }}
+    nginx.ingress.kubernetes.io/enable-modsecurity: "true"
+    nginx.ingress.kubernetes.io/enable-owasp-core-rules: "true"
+    {{- end }}
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ .Values.global.domain }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ .Values.global.domain }}
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: linzer-hub-gw
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: linzer-hub-gw
+                port:
+                  number: {{ .Values.service.port }}
+          - path: /.well-known
+            pathType: Prefix
+            backend:
+              service:
+                name: linzer-hub-gw
+                port:
+                  number: {{ .Values.service.port }}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: linzer-hub-gw-isolation
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: linzer-hub-gw
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 4000
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: linzer-hub-bl
+      ports:
+        - protocol: TCP
+          port: 4100
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: linzer-hub-redis
+      ports:
+        - protocol: TCP
+          port: 6379
+    - ports:
+        - protocol: UDP
+          port: 53

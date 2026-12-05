@@ -1,0 +1,6 @@
+apiVersion: v2
+name: infrastructure
+description: Linzer Hub stateful services (PostgreSQL/PgBouncer, Redis, MinIO), ExternalSecrets & CronJobs
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

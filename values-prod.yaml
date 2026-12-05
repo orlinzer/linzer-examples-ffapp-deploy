@@ -1,0 +1,33 @@
+global:
+  environment: production
+  domain: linzerhub.example.com
+
+gw:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+  ingress:
+    modsecurityEnabled: true
+
+bl:
+  replicaCount: 3
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+
+web:
+  replicaCount: 2
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+
+infrastructure:
+  externalSecretsEnabled: true
+  backupsEnabled: true
+
+observability:
+  enabled: true
